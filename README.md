@@ -1,5 +1,7 @@
 # Общая папка · Shared Memory Folder
 
+**Русский** · [English](README.en.md)
+
 **Одна папка с оригиналами. Hermes ведёт память, Codex продолжает проекты, а человек может открыть и проверить их в Finder.** GBrain помогает найти нужное решение и перейти к Wiki-странице, на которой оно основано.
 
 [Скачать ZIP первого выпуска](https://github.com/AlekseiUL/shared-memory-folder/releases/tag/v0.1.0-alpha.1) · [Перенос накопленной памяти](docs/migration.md) · [Из папки в проект](docs/projects.md) · [GBrain](docs/gbrain.md) · [Восстановление](docs/backup.md)
@@ -68,3 +70,10 @@ python3 tools/release_smoke.py
 ```
 
 Сценарий сборки, переноса, приёма, передачи проекта и восстановления в этом репозитории распространяется по MIT. За агентскую среду и механизм памяти отвечает Hermes Agent, за индекс и граф — GBrain. Оба проекта устанавливаются отдельно. [Hermes Agent](https://github.com/NousResearch/hermes-agent) · [GBrain](https://github.com/garrytan/gbrain) · [Благодарности](NOTICE.md) · [Лицензия](LICENSE)
+
+## Ресурсы автора
+
+- [YouTube — видео об AI-агентах и автоматизации](https://youtube.com/@alekseiulianov)
+- [Telegram-канал Sprut AI](https://t.me/Sprut_AI)
+- [Чат Telegram-канала Sprut AI](https://t.me/+eH-qNIDmud8zNDZi)
+- [AI Операционка — закрытые инструкции и разборы](https://t.me/tribute/app?startapp=sJyg)

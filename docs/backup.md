@@ -31,7 +31,7 @@ python3 -m shared_folder --root "/restore/Memory" restore --from "/drive/generat
 ```
 
 Open a familiar project and cross-check a known original and a Wiki link.
-For the native database follow [the GBrain restore procedure](gbrain.md),
+For the native database follow [the GBrain restore procedure](gbrain.en.md),
 then attach and verify a known approved project. Test with old paths unavailable.
 Record included sources, generation and successful readback. Configure profile
 routes and per-agent permissions on the new host deliberately. A verified file
