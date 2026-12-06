@@ -4,6 +4,8 @@
 
 Open this kit in a local file-capable agent. Ask: **“Help me set up shared memory with a fresh local GBrain. Start with fictional Workshop. Do not open chats or secrets or move my existing Hermes profile.”**
 
+[Run the single-root Workshop walkthrough in English](docs/team-start.en.md).
+
 Follow the [agent-led setup](shared_folder/templates/setup.md) and the [worked read/write handoff](shared_folder/templates/workflow.md) (Russian). Team access requires GBrain: root instructions → GBrain search or verified handoff by ID → physical Wiki brief → authorized original. `handoff ID` now requires verification by default. `handoff ID --files-only` is explicitly unverified inspection, not a successful team setup. The [file-only rehearsal](docs/safe-start.en.md) is separate.
 
 Use Python 3.10+ on macOS or Linux. Run CLI commands from the kit as `python3 -m shared_folder`. Keep data outside the checkout. Connect existing profiles by a pointer first; migration is separate.

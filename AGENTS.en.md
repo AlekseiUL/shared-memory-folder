@@ -2,6 +2,8 @@
 
 **English** · [Русский](AGENTS.md) · [Owner's guide](docs/safe-start.en.md)
 
+Start at [RUN](RUN.md) and follow the [English single-root walkthrough](docs/team-start.en.md).
+
 For a setup request, lead the owner through the [setup guide](shared_folder/templates/setup.md) and [Workshop workflow](shared_folder/templates/workflow.md). Run authorized steps yourself. Team handoff requires a matching GBrain registration. Inspecting files alone is not team readiness.
 
 1. **Default scope: fictional demo only.** Show the owner the OS, Python version, program directory and a separate unused output path. Use Python 3.10+ on macOS or Linux. Do not open live memory, install globally, start gateways or connect a production database. The base CLI needs no network, AI credentials or GitHub login once downloaded.

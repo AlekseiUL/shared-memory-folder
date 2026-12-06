@@ -73,6 +73,12 @@ def run(args):
         draft = sandbox / "approved.md"
         draft.write_text("# Workshop\n\nThe partner requested a sample kit. Source: letter, revision 000001.\n")
         m = cli("project-map", *q, "--team", "--approve-team", "--from", draft, "--expect", "absent")
+        def rejected_handoff(reason):
+            failed = proc([sys.executable, "-m", "shared_folder", "--root", root,
+                           "handoff", "workshop"], must_pass=False)
+            assert failed.returncode == 1 and failed.stderr.strip() == "shared-folder: " + reason, failed.stderr
+            assert not failed.stdout.strip(), "rejected handoff leaked a successful receipt"
+        rejected_handoff("Connect first with gbrain init or gbrain attach.")
         if args.gbrain_binary:
             cli("gbrain", "init", "--binary", args.gbrain_binary)
             cli("gbrain", "wiki-register", "delivery-desk", "--page", "delivery.md", "--approve-team")
@@ -85,20 +91,43 @@ def run(args):
         cli("verify-packet", *q, "--packet", second["packet"], "--from", old.parent / "second/Workshop")
         current = Path(second["path"]) / "Originals"
         assert "36 kits" in (current / "letter.eml").read_text() and "12" in (current / "prices.csv").read_text()
+        quote_file = sandbox / "quote-v2.md"
+        quote_file.write_text("36 kits at USD 12: USD 432; order unconfirmed.\n", encoding="utf-8")
+        artifact = cli("artifact", *q, "--team", "--approve-team", "--from", quote_file, "--name", "quote-v2.md")
+        manifest_sha = hashlib.sha256((current.parent / "manifest.json").read_bytes()).hexdigest()
         draft.write_text("# Workshop\n\nThe sample was approved. Quote 36 kits at USD 12: USD 432.\n"
                          "Order unconfirmed. Next: verify quote against these originals.\n"
                          + "\n".join((current / name).relative_to(root).as_posix()
                                      for name in ("letter.eml", "prices.csv")) + "\n"
+                         + f"Manifest SHA256: {manifest_sha}\n"
+                         + Path(artifact["path"]).relative_to(root).as_posix() + "\n"
+                         + f"Artifact SHA256: {artifact['sha256']}\n"
                          + "History: revision 000001 requested a sample, not a quote.\n")
         cli("project-map", *q, "--team", "--approve-team", "--from", draft, "--expect", m["sha256"])
         archive = sandbox / "database.gbrain"
         if args.gbrain_binary:
             stale = proc([sys.executable, "-m", "shared_folder", "--root", root, "gbrain", "verify", "workshop"],must_pass=False)
             assert stale.returncode, "stale index was accepted"
-            assert proc([sys.executable, "-m", "shared_folder", "--root", root, "handoff", "workshop", "--verified"], must_pass=False).returncode
+            rejected_handoff("The physical Wiki source changed. Review it and register the approved edition.")
             cli("gbrain", "register", "workshop")
             cli("gbrain", "verify", "workshop")
+            assert cli("handoff", "workshop")["state"] == "gbrain-verified"
             cli("gbrain", "backup", "--out", archive)
+        def reader(where, *, must_pass=True):
+            return proc([sys.executable, "tools/workshop_reader.py", where,
+                         *([] if args.gbrain_binary else ["--files-only"])], must_pass=must_pass)
+        same_root_quote = json.loads(reader(root).stdout)
+        # Alter only our generated fixture. Restore even if the negative check fails.
+        prices = current / "prices.csv"
+        before = prices.read_bytes()
+        try:
+            prices.write_bytes(before.replace(b",12,", b",13,"))
+            assert prices.read_bytes() != before
+            bad = reader(root, must_pass=False)
+            assert bad.returncode and "ValueError: Digest mismatch: prices.csv" in bad.stderr
+        finally:
+            prices.write_bytes(before)
+        assert json.loads(reader(root).stdout) == same_root_quote
         snapshot = sandbox / "file-snapshot"
         cli("backup", "--to", snapshot)
         restored = sandbox / "restored-memory"
@@ -115,9 +144,8 @@ def run(args):
             cli("gbrain", "verify", "workshop", where=restored)
             assert "USD 432" in cli("handoff", "workshop", "--verified", where=restored)["map"]
         assert "Workshop" in (restored / "Open.html").read_text()
-        reader = proc([sys.executable, "tools/workshop_reader.py", restored,
-                       *(["--verified"] if args.gbrain_binary else [])])
-        quote = json.loads(reader.stdout)
+        quote = json.loads(reader(restored).stdout)
+        assert same_root_quote == quote
         assert quote == {"revision": "000002", "quantity": 36, "unit_usd": 12, "total_usd": 432}
         cli("rollback", plan, "--writers-stopped")
         cli("verify-migration", plan)
@@ -127,6 +155,7 @@ def run(args):
                    "assert 'Thursday' in text and 'New result after moving.' in text and 'Tuesday' not in text")
         assert "New result after moving." in old_memory.read_text() and "Thursday" in old_memory.read_text()
         return {"result": "pass", "mode": "verified-team-rehearsal" if args.gbrain_binary else "files-only-rehearsal", "profile_count": 2, "packet_revisions": 2, "restored_quote_usd": quote["total_usd"], "fresh_reader": True,
+                "workshop_root": "Workspace", "same_root_reader": True, "altered_price_rejected": True,
                 "wiki_sha256": hashlib.sha256(restored_map.read_bytes()).hexdigest(),
                 "post_cutover_edits_survived": True, "real_hermes_store": bool(args.hermes_python),
                 "real_gbrain_backup_restore": bool(args.gbrain_binary)}

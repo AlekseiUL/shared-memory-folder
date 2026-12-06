@@ -2,6 +2,8 @@
 
 [English overview](../README.en.md) · [Русский](acceptance.md)
 
+The primary acceptance path is the [single Workspace walkthrough](team-start.en.md). Running without `--gbrain-binary` below checks only file inspection/recovery.
+
 Download the named ZIP and `SHA256SUMS.txt` together. In the download directory use `shasum -a 256 -c SHA256SUMS.txt` on macOS or `sha256sum -c SHA256SUMS.txt` on Linux. Extract separately from memory. From the program directory:
 
 ```sh
