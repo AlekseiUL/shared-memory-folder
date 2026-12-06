@@ -13,16 +13,21 @@ def read_quote(root, verified=False):
     # The only input from the writer is the restored fixture, never its chat or draft.
     if 'Wiki/Team/handoff.md' not in (root / 'AGENTS.md').read_text(encoding='utf-8'):
         raise ValueError('Missing handoff route')
-    if 'projects --team --find' not in (root / 'Wiki/Team/handoff.md').read_text(encoding='utf-8'):
+    if 'gbrain search' not in (root / 'Wiki/Team/handoff.md').read_text(encoding='utf-8'):
         raise ValueError('Missing project discovery step')
     def cli(*args):
         return json.loads(subprocess.check_output([sys.executable, '-m', 'shared_folder',
                           '--root', str(root), *args], cwd=Path(__file__).resolve().parents[1]))
-    projects = cli('projects', '--team', '--find', 'Workshop')
-    matches = [item['id'] for item in projects['projects'] if item['title'] == 'Workshop']
+    if verified:
+        hits = cli('gbrain', 'search', 'Workshop')['projects']
+        matches = [r['project_id'] for r in hits if r.get('status') == 'verified'
+                   and r['project_id'] == 'workshop']
+    else:
+        projects = cli('projects', '--team', '--find', 'Workshop')
+        matches = [item['id'] for item in projects['projects'] if item['title'] == 'Workshop']
     if len(matches) != 1:
         raise ValueError('Expected one synthetic project')
-    receipt = cli('handoff', matches[0], *(['--verified'] if verified else []))
+    receipt = cli('handoff', matches[0], *([] if verified else ['--files-only']))
     # Read only the two named synthetic sources, not arbitrary paths in a brief.
     pattern = r'^Projects/workshop/Packets/([a-zA-Z0-9_-]+)/(\d{6})/Originals/(letter\.eml|prices\.csv)$'
     sources = re.findall(pattern, receipt['map'], re.MULTILINE)

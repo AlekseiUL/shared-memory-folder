@@ -13,7 +13,8 @@ class TeamStarter(unittest.TestCase):
             init_workspace(root)
             guide = (root / 'AGENTS.md').read_text()
             pages = re.findall(r'\((Wiki/Team/[a-z-]+\.md)\)', guide)
-            self.assertEqual(set(pages), {'Wiki/Team/roles.md', 'Wiki/Team/decisions.md', 'Wiki/Team/handoff.md'})
+            self.assertEqual(set(pages), {'Wiki/Team/roles.md', 'Wiki/Team/decisions.md', 'Wiki/Team/handoff.md',
+                                          'Wiki/Team/setup.md', 'Wiki/Team/workflow.md'})
             for page in pages:
                 self.assertGreater(len((root / page).read_text()), 100)
             self.assertEqual(list((root / 'Projects').iterdir()), [])

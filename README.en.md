@@ -2,25 +2,11 @@
 
 **English** · [Русский](README.md)
 
-Keep the original files where a person can open them. One agent can save a project, another can pick it up by ID, and both can check a decision against the same source. Hermes can use the folder for file-based memory; GBrain can index approved project briefs and wiki pages. Neither is required to try the demo.
+Open this kit in a local file-capable agent. Ask: **“Help me set up shared memory with a fresh local GBrain. Start with fictional Workshop. Do not open chats or secrets or move my existing Hermes profile.”**
 
-**[Start safely](docs/safe-start.en.md)** · [Instructions for your agent](AGENTS.en.md) · [Previous file-only alpha](https://github.com/AlekseiUL/shared-memory-folder/releases/tag/v0.1.0-alpha.1)
+Follow the [agent-led setup](shared_folder/templates/setup.md) and the [worked read/write handoff](shared_folder/templates/workflow.md) (Russian). Team access requires GBrain: root instructions → GBrain search or verified handoff by ID → physical Wiki brief → authorized original. `handoff ID` now requires verification by default. `handoff ID --files-only` is explicitly unverified inspection, not a successful team setup. The [file-only rehearsal](docs/safe-start.en.md) is separate.
 
-**New team setup:** use this checkout or its matching ZIP, not the older alpha. Run `python3 -m shared_folder --root "$HOME/Memory" init` from the kit to create your own workspace. Read its `AGENTS.md`, assign roles in `Wiki/Team/`, and grant each agent an explicit filesystem scope. See the [team walkthrough (Russian)](docs/team-start.md) and [GBrain setup](docs/gbrain.en.md).
-
-## Try it without exposing your files
-
-On macOS or Linux with Python 3.10+, unpack this version or use its Git checkout, separately from any existing memory. From the extracted directory, give a local agent this request:
-
-> Run the Workshop demo using only the supplied fictional data. Use a new folder. Open the restored project and show me the revised email, the unit price in the spreadsheet, the decision in the wiki and the path to `Open.html`. Do not touch my real memory.
-
-```sh
-python3 tools/release_smoke.py --keep-demo "$HOME/Shared-folder-demo-01"
-```
-
-Choose an unused destination. Open `Shared-folder-demo-01/restored-memory/Open.html`. In the first email the partner asks for a sample; in the second they ask for a quote for **36 kits at $12 each**. The brief records **$432**, not a confirmed order. The next agent should be able to show both revisions, not just repeat the number.
-
-The base CLI uses the Python standard library. Where a guide says `shared-folder`, you can run `python3 -m shared_folder` from the program directory instead. For a permanent install, use a virtual environment and `python -m pip install .`.
+Use Python 3.10+ on macOS or Linux. Run CLI commands from the kit as `python3 -m shared_folder`. Keep data outside the checkout. Connect existing profiles by a pointer first; migration is separate.
 
 ## Choose your next step
 

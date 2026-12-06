@@ -126,7 +126,7 @@ def run(args):
             hermes("text=store.format_for_system_prompt('memory')\n"
                    "assert 'Thursday' in text and 'New result after moving.' in text and 'Tuesday' not in text")
         assert "New result after moving." in old_memory.read_text() and "Thursday" in old_memory.read_text()
-        return {"result": "pass", "profile_count": 2, "packet_revisions": 2, "restored_quote_usd": quote["total_usd"], "fresh_reader": True,
+        return {"result": "pass", "mode": "verified-team-rehearsal" if args.gbrain_binary else "files-only-rehearsal", "profile_count": 2, "packet_revisions": 2, "restored_quote_usd": quote["total_usd"], "fresh_reader": True,
                 "wiki_sha256": hashlib.sha256(restored_map.read_bytes()).hexdigest(),
                 "post_cutover_edits_survived": True, "real_hermes_store": bool(args.hermes_python),
                 "real_gbrain_backup_restore": bool(args.gbrain_binary)}
