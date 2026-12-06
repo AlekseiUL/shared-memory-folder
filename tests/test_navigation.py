@@ -2,7 +2,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import argparse
 import unittest
-from shared_folder import navigation, workspace
+from shared_folder import cli, navigation, workspace
 
 
 class NavigationTests(unittest.TestCase):
@@ -31,6 +31,10 @@ class NavigationTests(unittest.TestCase):
         folder.mkdir(parents=True)
         source = folder / "brief.md"
         source.write_text("Current team map.")
+        default = cli.parser().parse_args(['--root', str(self.root), 'handoff', 'studio'])
+        with self.assertRaises((ValueError, FileNotFoundError)):
+            default.func(default)
+        args = cli.parser().parse_args(['--root', str(self.root), 'handoff', 'studio', '--files-only'])
         receipt = navigation.handoff(args)
         self.assertEqual(receipt["map"], source.read_text())
         self.assertEqual(receipt["source"], str(source))

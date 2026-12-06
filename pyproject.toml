@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "shared-memory-folder"
-version = "0.1.0a1"
+version = "0.2.0a3"
 description = "Move existing agent memory into a human-readable workspace and share approved project maps with GBrain."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -16,3 +16,6 @@ shared-folder = "shared_folder.cli:main"
 
 [tool.setuptools]
 packages = ["shared_folder"]
+
+[tool.setuptools.package-data]
+shared_folder = ["templates/*.md"]

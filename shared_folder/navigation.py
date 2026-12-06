@@ -63,5 +63,9 @@ def add_commands(sub):
     cmd.set_defaults(func=lambda a: catalogue(a.root))
     cmd = sub.add_parser("handoff", help="Read the approved team map and its physical source")
     cmd.add_argument("project")
-    cmd.add_argument("--verified", action="store_true", help="Require a matching native GBrain receipt")
+    mode = cmd.add_mutually_exclusive_group()
+    mode.add_argument("--verified", action="store_true", dest="verified", default=True,
+                      help="Verify the physical brief against GBrain (default)")
+    mode.add_argument("--files-only", action="store_false", dest="verified",
+                      help="Explicit unverified inspection for rehearsal or recovery only")
     cmd.set_defaults(func=handoff)
