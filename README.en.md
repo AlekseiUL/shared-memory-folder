@@ -4,11 +4,13 @@
 
 Keep the original files where a person can open them. One agent can save a project, another can pick it up by ID, and both can check a decision against the same source. Hermes can use the folder for file-based memory; GBrain can index approved project briefs and wiki pages. Neither is required to try the demo.
 
-**[Start safely](docs/safe-start.en.md)** · [Instructions for your agent](AGENTS.en.md) · [Download the release](https://github.com/AlekseiUL/shared-memory-folder/releases/tag/v0.1.0-alpha.1)
+**[Start safely](docs/safe-start.en.md)** · [Instructions for your agent](AGENTS.en.md) · [Previous file-only alpha](https://github.com/AlekseiUL/shared-memory-folder/releases/tag/v0.1.0-alpha.1)
+
+**New team setup:** use this checkout or its matching ZIP, not the older alpha. Run `python3 -m shared_folder --root "$HOME/Memory" init` from the kit to create your own workspace. Read its `AGENTS.md`, assign roles in `Wiki/Team/`, and grant each agent an explicit filesystem scope. See the [team walkthrough (Russian)](docs/team-start.md) and [GBrain setup](docs/gbrain.en.md).
 
 ## Try it without exposing your files
 
-On macOS or Linux with Python 3.10+, download `shared-memory-folder-0.1.0-alpha.1.zip` and `SHA256SUMS.txt` from the release. Extract the program separately from any existing memory. From the extracted directory, give a local agent this request:
+On macOS or Linux with Python 3.10+, unpack this version or use its Git checkout, separately from any existing memory. From the extracted directory, give a local agent this request:
 
 > Run the Workshop demo using only the supplied fictional data. Use a new folder. Open the restored project and show me the revised email, the unit price in the spreadsheet, the decision in the wiki and the path to `Open.html`. Do not touch my real memory.
 

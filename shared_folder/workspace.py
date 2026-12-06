@@ -1,5 +1,6 @@
 """Root identity and local coordination. Each workspace belongs to its owner."""
 from contextlib import contextmanager
+from importlib.resources import files
 import fcntl
 import json
 import os
@@ -19,6 +20,11 @@ Read Wiki/Projects/<id>/brief.md for an approved team project. Check its sources
 and revision before acting. Projects contains private originals and audit data.
 Open only the scope granted by the owner. Filesystem permissions must enforce
 that scope for untrusted processes sharing a machine.
+
+По задаче выберите одну страницу, а не всю Wiki:
+- Кто что делает и что ему разрешено: [роли](Wiki/Team/roles.md).
+- Что принято и что заменено: [изменение решения](Wiki/Team/decisions.md).
+- Как продолжить без переписки: [передача работы](Wiki/Team/handoff.md).
 
 Новая задача начинается с цели, названия проекта и аудитории. Сначала найди
 существующий ID. Прими материалы, сверь опись и прочти разрешённые источники.
@@ -40,6 +46,11 @@ def init_workspace(root):
     control.mkdir(mode=0o700)
     for name in ("Wiki", "Projects", "Agents"):
         (root / name).mkdir(mode=0o700)
+    team = root / "Wiki" / "Team"
+    team.mkdir(mode=0o700)
+    templates = files("shared_folder").joinpath("templates")
+    for name in ("roles.md", "decisions.md", "handoff.md"):
+        (team / name).write_bytes(templates.joinpath(name).read_bytes())
     (root / "AGENTS.md").write_text(AGENT_GUIDE, encoding="utf-8")
     (control / MARKER).write_text(json.dumps({"format": FORMAT}) + "\n", encoding="utf-8")
     return {"status": "initialized", "root": str(root)}

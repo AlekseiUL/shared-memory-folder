@@ -86,7 +86,10 @@ def run(args):
         current = Path(second["path"]) / "Originals"
         assert "36 kits" in (current / "letter.eml").read_text() and "12" in (current / "prices.csv").read_text()
         draft.write_text("# Workshop\n\nThe sample was approved. Quote 36 kits at USD 12: USD 432.\n"
-                         "Sources: price table and partner letter, packet Workshop, revision 000002. Order unconfirmed.\n")
+                         "Order unconfirmed. Next: verify quote against these originals.\n"
+                         + "\n".join((current / name).relative_to(root).as_posix()
+                                     for name in ("letter.eml", "prices.csv")) + "\n"
+                         + "History: revision 000001 requested a sample, not a quote.\n")
         cli("project-map", *q, "--team", "--approve-team", "--from", draft, "--expect", m["sha256"])
         archive = sandbox / "database.gbrain"
         if args.gbrain_binary:
@@ -112,6 +115,10 @@ def run(args):
             cli("gbrain", "verify", "workshop", where=restored)
             assert "USD 432" in cli("handoff", "workshop", "--verified", where=restored)["map"]
         assert "Workshop" in (restored / "Open.html").read_text()
+        reader = proc([sys.executable, "tools/workshop_reader.py", restored,
+                       *(["--verified"] if args.gbrain_binary else [])])
+        quote = json.loads(reader.stdout)
+        assert quote == {"revision": "000002", "quantity": 36, "unit_usd": 12, "total_usd": 432}
         cli("rollback", plan, "--writers-stopped")
         cli("verify-migration", plan)
         assert not old_memory.parent.is_symlink() and not real_memory.exists()
@@ -119,7 +126,7 @@ def run(args):
             hermes("text=store.format_for_system_prompt('memory')\n"
                    "assert 'Thursday' in text and 'New result after moving.' in text and 'Tuesday' not in text")
         assert "New result after moving." in old_memory.read_text() and "Thursday" in old_memory.read_text()
-        return {"result": "pass", "profile_count": 2, "packet_revisions": 2, "restored_quote_usd": 432,
+        return {"result": "pass", "profile_count": 2, "packet_revisions": 2, "restored_quote_usd": quote["total_usd"], "fresh_reader": True,
                 "wiki_sha256": hashlib.sha256(restored_map.read_bytes()).hexdigest(),
                 "post_cutover_edits_survived": True, "real_hermes_store": bool(args.hermes_python),
                 "real_gbrain_backup_restore": bool(args.gbrain_binary)}
